@@ -1,41 +1,39 @@
-import { motion } from 'framer-motion'
+import { useReducedMotion } from 'framer-motion'
+import { useState } from 'react'
+import { BackdropVideo } from '../ui/Backdrop'
 import PlayButton from '../ui/PlayButton'
-import { EASE, gradientStyle } from '../../theme/styles'
 
 export default function Hero() {
+  const reducedMotion = useReducedMotion()
+  const [videoPlaying, setVideoPlaying] = useState(false)
+
   return (
-    <section className="max-w-6xl mx-auto px-6 pt-16 md:pt-28 pb-20 text-center flex flex-col items-center">
-      <motion.h1
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.8, ease: EASE }}
-        className="text-4xl md:text-7xl font-semibold tracking-tight leading-[0.9]"
-      >
-        <span className="block">Your cinema.</span>
-        <span className="block animate-shiny motion-reduce:animate-none pb-[0.08em]" style={gradientStyle}>
-          Reimagined
-        </span>
-      </motion.h1>
-
-      <motion.p
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.8, ease: EASE }}
-        className="mt-8 text-white/60 max-w-md text-base leading-[1.5]"
-      >
-        Streamly is the home for every video you make and love. Upload once, then stream anywhere in
-        smooth, chunked playback — seek instantly, no waiting for downloads.
-      </motion.p>
-
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.7, duration: 0.8, ease: EASE }}
-        className="mt-10 flex flex-col items-center gap-3"
-      >
-        <PlayButton variant="orbit" />
-        <span className="text-xs text-white/40">Streams in any modern browser · No downloads</span>
-      </motion.div>
+    <section className="landing-hero relative isolate text-center" aria-labelledby="landing-title">
+      <div className="landing-hero-backdrop absolute inset-0 -z-10 pointer-events-none" aria-hidden="true">
+        {!reducedMotion && (
+          <div className={`landing-hero-video absolute inset-0 motion-reduce:hidden ${videoPlaying ? '' : 'invisible'}`}>
+            <BackdropVideo
+              className="h-full w-full object-cover"
+              onPlaying={() => setVideoPlaying(true)}
+              onError={() => setVideoPlaying(false)}
+            />
+          </div>
+        )}
+      </div>
+      <div className="landing-container flex flex-col items-center">
+        <h1 id="landing-title" className="landing-hero-title font-semibold tracking-tight">
+          <span className="block">Your cinema.</span>
+          <span className="landing-hero-accent block animate-shiny motion-reduce:animate-none">Reimagined</span>
+        </h1>
+        <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-200">
+          Streamly is the home for every video you make and love. Upload once, then stream anywhere in
+          smooth, chunked playback — seek instantly, no waiting for downloads.
+        </p>
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <PlayButton variant="orbit" />
+          <span className="text-xs text-slate-300">Streams in any modern browser · No downloads</span>
+        </div>
+      </div>
     </section>
   )
 }

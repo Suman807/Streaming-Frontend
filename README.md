@@ -1,76 +1,55 @@
-# Streamly — Frontend
+# Streamly frontend
 
-React + TypeScript + Vite + Tailwind CSS frontend for the Spring Boot video streaming backend
-([Suman807/streaming](https://github.com/Suman807/streaming/tree/feature/Adding_stream_in_chunks)).
+React, TypeScript, Vite, and Tailwind frontend for the [streaming backend](https://github.com/Suman807/streaming).
 
-Dark, cinematic "liquid glass" theme built with Tailwind CSS v4, framer-motion and lucide-react.
+## Run locally
+
+Start the Spring Boot backend with the dev profile on port 8081, then run:
+
+```powershell
+npm install
+npm run dev
+```
+
+Vite listens on http://localhost:5174 and proxies `/backend/*` to the URL in `BACKEND_URL` (default `http://localhost:8080`). Copy `.env.example` to `.env` and set `BACKEND_URL=http://localhost:8081`.
+
+The backend dev profile uses a host-only refresh cookie for local development. For HTTP, use `JWT_COOKIE_SECURE=false`. In production, use HTTPS and a Secure cookie.
+
+### Local HTTPS
+
+Install [mkcert](https://github.com/FiloSottile/mkcert#windows), then run these commands from the frontend directory:
+
+```powershell
+New-Item -ItemType Directory -Path .certs -Force
+$env:TRUST_STORES = 'system'
+mkcert -install
+mkcert -cert-file .certs/localhost.pem -key-file .certs/localhost-key.pem localhost
+```
+
+Set `DEV_HTTPS=true` in `.env.local`. Keep `VITE_API_BASE_URL=/backend` and `BACKEND_URL=http://localhost:8081`. Restart Vite with `npm run dev` and open https://localhost:5174.
+
+For sign-in and session refresh over HTTPS, start Spring Boot from the backend directory with the HTTPS frontend origin and a Secure refresh cookie:
+
+```powershell
+.gradlew.bat bootRun --args='--spring.profiles.active=dev --frontend.url=https://localhost:5174 --jwt.CookieSecure=true'
+```
+
+Keep `JWT_COOKIE_DOMAIN` empty in the backend dev environment so the refresh cookie stays host-only.
 
 ## Features
 
-- **Landing page** (`/`): hero with a looping background video, an app preview mockup, feature, pricing
-  and testimonial sections. Pricing and testimonials are placeholder content.
-- **Sign in** (`/signin`) with JWT (`POST /login`). The token is stored in `localStorage` and sent as
-  `Authorization: Bearer …`. You're signed out automatically when the token expires or the backend returns 401/403.
-- **Library** (`/browse`): a featured latest upload plus a grid of videos from `GET /api/v1/videos`, with search and Cloudinary thumbnails.
-- **Watch** (`/watch/:id`): HTML5 player with an "Up next" rail that streams the video's Cloudinary URL. The browser fetches it in chunks
-  with HTTP range requests, so you can seek without downloading the whole file.
-- **Upload** (`/upload`): drag-and-drop multipart upload to `POST /api/v1/videos`, with a local preview, a progress bar, and a 100 MB limit check.
+- Registration at `/register` and sign-in at `/signin`. Sign-in asks the user to accept the essential HttpOnly refresh cookie before sending credentials.
+- Access tokens stay in memory. On reload or expiry, the frontend calls `POST /refresh` with the cookie. Concurrent API requests share one refresh attempt; failed 401 requests retry once after renewal.
+- The signed-in app calls DELETE /refresh every 30 minutes and before sign-out. Spring Boot queues cleanup of that account’s expired or revoked refresh tokens. Sign-out continues if cleanup fails or times out.
+- Role-based dashboards: `/user` shows the signed-in user's videos, upload, playback, deletion, and account settings; `/admin` shows all users and videos and supports admin deletion actions.
+- Account settings support username and password changes, account deletion, and withdrawal of cookie consent.
+- Video playback uses the Cloudinary `secureUrl` returned in each video record.
 
-## Getting started
+## Commands
 
-```bash
-npm install
-cp .env.example .env     # then edit BACKEND_URL if needed
-npm run dev              # http://localhost:5174
+```powershell
+npm run build
+npm run lint
 ```
 
-Start the Spring Boot backend first. In development every API call goes to `/backend/*`,
-and Vite proxies it to `BACKEND_URL` with the prefix removed. This means:
-
-- there are no CORS problems (the backend's `/login` has no `@CrossOrigin`)
-- it doesn't clash with the backend's Thymeleaf `GET /login` page
-
-The dev server runs on port **5174** because that's the `frontend.url` the backend allows for CORS.
-
-### ⚠️ Port 8080 on this machine
-
-Oracle XE's listener (`TNSLSNR`) already uses port 8080 here. Run Spring Boot on another port,
-e.g. add `server.port: 8081` to `application.yml`, or start it with `--server.port=8081`, and set:
-
-```
-BACKEND_URL=http://localhost:8081
-```
-
-## Users
-
-The backend has no signup endpoint. Create users directly in the `users` table with a
-**BCrypt-hashed** password and a role of `USER` or `ADMIN`.
-
-## Project structure
-
-```
-src/
-  api/          axios client (JWT + 401 handling), auth & video endpoints, types
-  auth/         AuthProvider, useAuth hook, RequireAuth route guard
-  components/   Layout (app shell), VideoCard, brand/LogoMark
-    landing/    landing-page sections (Hero, PlayerMockup, Pricing, …)
-    ui/         Backdrop, PlayButton, SectionEyebrow
-  pages/        Landing, SignIn, Library, Watch, Upload
-  theme/        shared styles: gradient, motion presets, button classes
-  utils/        Cloudinary thumbnail, date/size formatting
-```
-
-## Production build
-
-```bash
-npm run build   # outputs to dist/
-```
-
-If you host `dist/` separately from the backend, set `VITE_API_BASE_URL` to the backend URL
-before building. The backend must then allow that origin with CORS on **all** endpoints,
-including `/login`. A global `CorsConfigurationSource` bean is the simplest way to do that.
-
-## Backend endpoints that would help (optional)
-
-- `GET /api/v1/videos/{id}`: the Watch page currently loads the full list when opened directly
-- `POST /signup`: so users can register from the UI
+When deployed separately from Spring Boot, set `VITE_API_BASE_URL` to the backend origin and configure credentialed CORS for that frontend origin. The browser must be able to send the refresh cookie on `/login`, `/refresh`, and `/logout`.

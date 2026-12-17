@@ -1,0 +1,75 @@
+@layer components {
+  .landing-container {
+    width: calc(100% - clamp(2rem, 5vw, 4rem));
+    max-width: 80rem;
+    margin-inline: auto;
+  }
+
+  .landing-section {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .landing-hero {
+    padding-block: clamp(2rem, 8svh, 6rem) clamp(2rem, 5svh, 4rem);
+  }
+
+  .landing-hero-backdrop {
+    background: radial-gradient(ellipse at 50% 18%, #102d46 0%, #0c171f 45%, #0c0c0c 78%);
+  }
+
+  .landing-hero-video::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      #0c0c0c 0%,
+      rgb(12 12 12 / 75%) 26%,
+      rgb(12 12 12 / 78%) 66%,
+      #0c0c0c 100%
+    );
+  }
+
+  .landing-hero-title {
+    font-size: clamp(2.25rem, 5.2vw, 4.5rem);
+    line-height: 1;
+  }
+
+  .landing-hero-accent {
+    padding-bottom: 0.1em;
+    color: #a5f3fc;
+  }
+
+  @supports (background-clip: text) {
+    .landing-hero-accent {
+      background: linear-gradient(100deg, #7dd3fc, #cffafe, #a5b4fc, #7dd3fc) 0 50% / 200% 100%;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .landing-hero-accent {
+      animation: none;
+      background: none;
+      color: CanvasText;
+    }
+  }
+
+  .landing-preview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 768px) {
+    .landing-preview-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(13rem, 27%);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .landing-preview-grid {
+      grid-template-columns: minmax(12rem, 19%) minmax(0, 1fr) minmax(14rem, 24%);
+    }
+  }
+}

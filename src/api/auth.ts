@@ -1,27 +1,28 @@
 import { api } from './client'
+import type { TokenResponse } from './types'
 
-/** POST /login → returns the raw JWT string as the response body. */
-export async function login(username: string, password: string): Promise<string> {
-  const res = await api.post<string>(
-    '/login',
-    { username, password },
-    { responseType: 'text', transformResponse: (d) => d },
-  )
-  return res.data.trim()
+export async function login(username: string, password: string): Promise<TokenResponse> {
+  const response = await api.post<TokenResponse>('/login', { username, password })
+  return response.data
 }
 
-/** Reads the JWT payload (no verification — display purposes only). */
-export function decodeToken(token: string): { sub?: string; exp?: number } | null {
+export async function register(username: string, password: string): Promise<void> {
+  await api.post('/register', { username, password })
+}
+
+export async function cleanupRefreshTokens(signal: AbortSignal): Promise<void> {
+  await api.delete('/refresh', { signal, timeout: 5000 })
+}
+
+export async function logout(): Promise<void> {
+  await api.post('/logout')
+}
+
+export function tokenExpiresAt(token: string): number | null {
   try {
-    const payload = token.split('.')[1]
-    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
-    return JSON.parse(json)
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number }
+    return payload.exp ? payload.exp * 1000 : null
   } catch {
     return null
   }
-}
-
-export function isTokenExpired(token: string): boolean {
-  const exp = decodeToken(token)?.exp
-  return exp !== undefined && exp * 1000 <= Date.now()
 }

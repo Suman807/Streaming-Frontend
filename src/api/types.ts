@@ -1,17 +1,35 @@
-/** Mirrors com.sb.video.streaming.model.Video */
+export type Role = 'ADMIN' | 'USER'
+
+export interface User {
+  id: string
+  username: string
+  role: Role
+}
+
+export interface TokenResponse {
+  accessToken: string
+  expiresIn: number
+  tokenType: string
+  user: User
+  redirectTo?: string
+}
+
 export interface Video {
-  videoId: string
+  id: string
   title: string
   description: string
   contentType: string | null
-  /** Cloudinary URL of the uploaded video */
-  url: string | null
-  /** ISO date (LocalDate), e.g. "2026-11-23" */
+  cloudinary: { secureUrl: string | null } | null
   uploadDate: string | null
+  userId: string
 }
 
-/** Mirrors com.sb.video.streaming.payload.CustomMessage */
 export interface CustomMessage {
   message: string
   success: boolean
+}
+
+export interface CursorPage<T> {
+  items: T[]
+  nextPageToken: string | null
 }

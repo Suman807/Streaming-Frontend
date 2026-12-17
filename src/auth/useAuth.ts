@@ -1,10 +1,17 @@
 import { createContext, useContext } from 'react'
+import type { User } from '../api/types'
 
 export interface AuthState {
   token: string | null
+  user: User | null
   username: string | null
-  login: (username: string, password: string) => Promise<void>
-  logout: () => void
+  ready: boolean
+  cookieAccepted: boolean
+  acceptCookies: () => void
+  withdrawCookies: () => Promise<void>
+  login: (username: string, password: string) => Promise<string>
+  logout: () => Promise<void>
+  clearLocalSession: () => void
 }
 
 export const AuthContext = createContext<AuthState | null>(null)

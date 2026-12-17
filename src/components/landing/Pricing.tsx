@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Check } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { pillPrimary } from '../../theme/styles'
 
 interface Plan {
   tier: string
@@ -54,79 +56,62 @@ const PLANS: Plan[] = [
   },
 ]
 
-function Check() {
-  return (
-    <span className="c3-check" aria-hidden="true">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12" />
-      </svg>
-    </span>
-  )
-}
-
 export default function Pricing() {
   const [yearly, setYearly] = useState(false)
 
   return (
-    <section id="pricing" className="c3-pricing-section scroll-mt-8">
-      <svg className="absolute h-0 w-0" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="c3-noise-pricing">
-            <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" stitchTiles="stitch" />
-            <feComponentTransfer>
-              <feFuncA type="linear" slope="0.075" />
-            </feComponentTransfer>
-            <feComposite in2="SourceGraphic" operator="in" result="noise" />
-            <feBlend in="SourceGraphic" in2="noise" mode="overlay" />
-          </filter>
-        </defs>
-      </svg>
-
-      <div className="c3-watermark-container" aria-hidden="true">
-        <div className="c3-watermark-main">
-          <span className="c3-watermark-line-1">Your cinema.</span>
-          <span className="c3-watermark-line-2">Reimagined</span>
+    <section id="pricing" className="landing-container landing-section scroll-mt-8" aria-labelledby="pricing-title">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <h2 id="pricing-title" className="text-3xl font-semibold tracking-tight md:text-5xl">Pricing</h2>
+        <div className="flex items-center gap-3 text-sm">
+          <span className={yearly ? 'text-slate-400' : 'font-medium text-white'} aria-hidden="true">Monthly</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={yearly}
+            aria-label="Yearly billing"
+            className={`relative h-8 w-14 rounded-full border transition-colors motion-reduce:transition-none ${
+              yearly ? 'border-cyan-400 bg-cyan-400' : 'border-slate-500 bg-slate-700'
+            }`}
+            onClick={() => setYearly((value) => !value)}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute start-1 top-1/2 size-5 -translate-y-1/2 rounded-full transition-transform motion-reduce:transition-none ${
+                yearly ? 'translate-x-6 bg-slate-950' : 'bg-white'
+              }`}
+            />
+          </button>
+          <span className={yearly ? 'font-medium text-white' : 'text-slate-400'} aria-hidden="true">Yearly</span>
         </div>
       </div>
 
-      <h2 className="sr-only">Pricing</h2>
-
-      <div className="c3-grid">
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         {PLANS.map((plan) => (
-          <article key={plan.tier} className={`c3-card ${plan.pro ? 'c3-card-pro' : ''}`}>
-            <span className="c3-tier-small">{plan.tier}</span>
-            <span className="c3-tier-large">{yearly ? plan.yearly : plan.monthly}</span>
-            <p className="c3-desc">{plan.desc}</p>
-            <ul className="c3-list">
+          <article
+            key={plan.tier}
+            className={`flex min-w-0 flex-col rounded-2xl border p-5 sm:p-6 xl:p-8 ${
+              plan.pro ? 'border-cyan-300/40 bg-slate-900' : 'border-white/15 bg-app-panel'
+            }`}
+          >
+            <h3 className="text-base font-semibold text-slate-200">{plan.tier}</h3>
+            <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{yearly ? plan.yearly : plan.monthly}</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">{plan.desc}</p>
+            <ul className="mt-5 mb-6 space-y-3">
               {plan.features.map((f) => (
-                <li key={f}>
-                  <Check />
-                  <span className="pt-1">{f}</span>
+                <li key={f} className="flex items-start gap-2.5 text-sm leading-5 text-slate-200">
+                  <Check className="mt-0.5 size-4 shrink-0 text-cyan-300" aria-hidden="true" />
+                  <span>{f}</span>
                 </li>
               ))}
             </ul>
-            <Link to="/signin" className="c3-btn">
+            <Link to="/signin" aria-label={`Choose plan: ${plan.tier}`} className={`${pillPrimary} mt-auto self-start`}>
               Choose Plan
             </Link>
           </article>
         ))}
       </div>
 
-      <div className="c3-toggle-wrap">
-        <span id="yearly-label" className="text-sm text-white/80">
-          Yearly
-        </span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={yearly}
-          aria-labelledby="yearly-label"
-          className={`c3-toggle ${yearly ? 'active' : ''}`}
-          onClick={() => setYearly((y) => !y)}
-        >
-          <span className="c3-toggle-knob" />
-        </button>
-      </div>
     </section>
   )
 }

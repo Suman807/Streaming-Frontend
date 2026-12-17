@@ -23,7 +23,7 @@ const QUEUES = [
 
 export default function FeatureStreaming() {
   return (
-    <section id="features" className="scroll-mt-8 max-w-6xl mx-auto px-6 py-20 md:py-28">
+    <section id="features" className="landing-container landing-section scroll-mt-8">
       <div className="grid md:grid-cols-2 gap-10 md:gap-16 items-start">
         <motion.div {...reveal()}>
           <SectionEyebrow label="Streaming" tag="Chunked delivery" />
@@ -32,7 +32,7 @@ export default function FeatureStreaming() {
             <br />
             Skip the wait.
           </h2>
-          <p className="mt-6 text-white/60 text-base leading-[1.6] max-w-md">
+          <p className="mt-6 text-slate-300 text-base leading-[1.6] max-w-md">
             Videos are delivered in small byte-range chunks, so playback starts in moments and seeking
             jumps straight to the scene you want — no full downloads, no spinner marathons.
           </p>
@@ -48,19 +48,19 @@ export default function FeatureStreaming() {
           </div>
         </motion.div>
 
-        <motion.div {...reveal(0.15)} className="liquid-glass rounded-2xl p-5">
-          <p className="text-xs text-white/50">Tonight · 42 titles in your queue</p>
+        <motion.div {...reveal(0.15)} className="min-w-0 rounded-2xl border border-white/15 bg-app-panel p-4 sm:p-5">
+          <p className="text-xs text-slate-300">Tonight · 42 titles in your queue</p>
           <div className="mt-4 grid gap-3">
             {QUEUES.map((q) => (
-              <div key={q.label} className="liquid-glass rounded-lg p-3">
+              <div key={q.label} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
                 <div className="flex items-center gap-2 text-sm">
                   <span className="w-2 h-2 rounded-full" style={{ background: q.color }} />
                   <span className="font-medium">{q.label}</span>
-                  <span className="ml-auto text-xs text-white/40 tabular-nums">{q.count}</span>
+                  <span className="ml-auto text-xs text-slate-400 tabular-nums">{q.count}</span>
                 </div>
                 <ul className="mt-2 space-y-1 pl-4">
                   {q.items.map((item) => (
-                    <li key={item} className="text-xs text-white/55 truncate">
+                    <li key={item} className="text-xs text-slate-300">
                       {item}
                     </li>
                   ))}

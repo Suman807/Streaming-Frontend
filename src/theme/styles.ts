@@ -31,4 +31,4 @@ export const pillGhost =
   'inline-flex items-center justify-center gap-2 rounded-full border border-white/15 text-white text-sm font-medium px-5 py-3 transition-colors hover:bg-white/5'
 
 export const pageShell =
-  'relative min-h-screen overflow-x-hidden bg-[#0c0c0c] text-white selection:bg-brand/30'
+  'relative min-h-screen overflow-x-hidden bg-app-surface text-app-ink selection:bg-brand/30'

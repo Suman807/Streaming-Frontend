@@ -60,7 +60,7 @@ export default function Upload() {
         { file, title: title.trim(), description: description.trim() },
         setProgress,
       )
-      navigate(`/watch/${saved.videoId}`, { state: { video: saved } })
+      navigate(`/watch/${saved.id}`, { state: { video: saved } })
     } catch (err) {
       setError(errorMessage(err, 'Upload failed'))
       setProgress(null)

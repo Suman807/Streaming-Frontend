@@ -3,9 +3,9 @@
  *   .../video/upload/v123/abc.mp4  ->  .../video/upload/so_1/v123/abc.jpg
  * Returns null for non-Cloudinary URLs.
  */
-export function thumbnailUrl(url: string | null): string | null {
+export function thumbnailUrl(url: string | null, width = 480): string | null {
   if (!url || !url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) return null
-  return url.replace('/video/upload/', '/video/upload/so_1,w_480,c_fill,ar_16:9/').replace(/\.[a-z0-9]+$/i, '.jpg')
+  return url.replace('/video/upload/', `/video/upload/so_1,w_${width},c_fill,ar_16:9/`).replace(/\.[a-z0-9]+$/i, '.jpg')
 }
 
 export function formatDate(iso: string): string {

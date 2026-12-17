@@ -1,16 +1,30 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
-// https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+function readDevTls() {
+  const cert = fileURLToPath(new URL('./.certs/localhost.pem', import.meta.url))
+  const key = fileURLToPath(new URL('./.certs/localhost-key.pem', import.meta.url))
+
+  if (!existsSync(cert) || !existsSync(key)) {
+    throw new Error('DEV_HTTPS is enabled but the localhost certificate or key is missing. See “Local HTTPS” in README.md.')
+  }
+
+  return { cert: readFileSync(cert), key: readFileSync(key) }
+}
+
+export default defineConfig(({ command, isPreview, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const backend = env.BACKEND_URL || 'http://localhost:8080'
+  const https = command === 'serve' && !isPreview && env.DEV_HTTPS === 'true' ? readDevTls() : undefined
 
   return {
     plugins: [react(), tailwindcss()],
     server: {
-      // Spring Boot's CORS config (frontend.url) allows this port.
+      host: 'localhost',
+      https,
       port: 5174,
       strictPort: true,
       proxy: {

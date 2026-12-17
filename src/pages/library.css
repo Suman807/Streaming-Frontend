@@ -1,0 +1,152 @@
+.user-topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 1.125rem var(--user-gutter);
+}
+
+.user-topbar a,
+.user-topbar button,
+.user-showcase-actions > * {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.user-showcase {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: max(25rem, 63svh);
+  align-items: end;
+  overflow: hidden;
+  padding: 6rem var(--user-gutter) clamp(2rem, 5vh, 3.5rem);
+  background: linear-gradient(120deg, var(--color-app-surface) 15%, var(--color-app-panel) 85%);
+}
+
+.user-showcase-scrim {
+  background:
+    linear-gradient(0deg, var(--color-app-surface), transparent 62%),
+    linear-gradient(90deg, var(--color-app-surface) 1%, color-mix(in srgb, var(--color-app-surface) 84%, transparent) 34%, color-mix(in srgb, var(--color-app-surface) 36%, transparent) 65%, transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-app-surface) 68%, transparent), transparent 35%);
+}
+
+.user-library {
+  padding: 0.625rem var(--user-gutter) 2.5rem;
+}
+
+.user-video-shelf,
+.user-video-grid {
+  display: grid;
+  gap: clamp(0.75rem, 1.25vw, 1.125rem);
+  margin: 0.625rem -0.25rem 0;
+  padding: 0.625rem 0.25rem 0.875rem;
+}
+
+.user-video-shelf {
+  grid-auto-flow: column;
+  grid-auto-columns: max(10.75rem, calc((100% - 5 * clamp(0.75rem, 1.25vw, 1.125rem)) / 6));
+  overflow-x: auto;
+  scroll-padding-inline: 0.25rem;
+  scroll-snap-type: x proximity;
+  scrollbar-color: color-mix(in srgb, var(--color-app-ink) 22%, transparent) transparent;
+}
+
+.user-video-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.75rem), 1fr));
+}
+
+.user-video-card {
+  min-width: 0;
+  outline: 1px solid color-mix(in srgb, var(--color-app-ink) 13%, transparent);
+  scroll-snap-align: start;
+  transition: outline-color 180ms;
+}
+
+.user-video-card[data-selected='true'],
+.user-video-card:focus-within,
+.user-video-card:hover {
+  outline-color: color-mix(in srgb, var(--color-app-accent) 65%, transparent);
+}
+
+.user-card-art {
+  background: var(--color-app-panel);
+}
+
+.user-card-art .user-card-thumbnail {
+  background: transparent;
+}
+
+.user-card-thumbnail > div {
+  display: none;
+}
+
+.user-card-scrim {
+  background: linear-gradient(0deg, var(--color-app-surface), color-mix(in srgb, var(--color-app-surface) 74%, transparent) 27%, transparent 71%);
+}
+
+.user-library-notice {
+  position: fixed;
+  z-index: 40;
+  inset: auto 1rem 1rem auto;
+  max-width: min(24rem, calc(100vw - 2rem));
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .user-card-play {
+    opacity: 0;
+    transition: opacity 180ms;
+  }
+
+  .user-video-card:hover .user-card-play,
+  .user-video-card:focus-within .user-card-play {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .user-video-card {
+      transition: outline-color 180ms, transform 180ms;
+    }
+
+    .user-video-card:hover {
+      transform: translateY(-3px);
+    }
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .user-showcase-scrim {
+    background:
+      linear-gradient(0deg, var(--color-app-surface) 4%, color-mix(in srgb, var(--color-app-surface) 76%, transparent) 43%, transparent 83%),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-app-surface) 52%, transparent), transparent 90%),
+      linear-gradient(180deg, color-mix(in srgb, var(--color-app-surface) 68%, transparent), transparent 30%);
+  }
+
+  .user-video-shelf {
+    grid-auto-columns: clamp(10.75rem, 57vw, 14rem);
+  }
+
+  .user-library-notice {
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-video-card,
+  .user-card-play {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .user-showcase-actions > * {
+    transition: color 180ms, background-color 180ms, border-color 180ms, scale 180ms, opacity 180ms;
+  }
+
+  .user-showcase-actions > :active {
+    scale: 0.94;
+  }
+}
